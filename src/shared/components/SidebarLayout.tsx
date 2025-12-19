@@ -10,7 +10,7 @@ import {
 	SidebarTrigger,
 } from '@/components/ui/sidebar'
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
+export default function SidebarLayout({ children }: { children: ReactNode }) {
 	return (
 		<SidebarProvider>
 			<AppSidebar />

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
-export async function proxy(req: NextRequest): Promise<NextResponse> {
+export async function middleware(req: NextRequest): Promise<NextResponse> {
 	let res = NextResponse.next({
 		request: {
 			headers: req.headers,
@@ -82,6 +82,7 @@ export async function proxy(req: NextRequest): Promise<NextResponse> {
 
 		// 1. Protected route + not authenticated
 		if (isProtectedRoute && !isAuthenticated) {
+			await new Promise(resolve => setTimeout(resolve, 10_000))
 			const loginUrl = new URL('/login', req.url)
 			loginUrl.searchParams.set('redirectTo', pathname)
 

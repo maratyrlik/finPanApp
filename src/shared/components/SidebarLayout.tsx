@@ -13,7 +13,7 @@ import {
 export default function SidebarLayout({ children }: { children: ReactNode }) {
 	return (
 		<SidebarProvider>
-			<AppSidebar />
+			<AppSidebar myData="hello my data" />
 			<SidebarInset>
 				<header className="flex h-16 shrink-0 items-center gap-2">
 					<div className="flex items-center gap-2 px-4">

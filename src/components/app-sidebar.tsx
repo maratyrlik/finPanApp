@@ -152,9 +152,14 @@ const data = {
 	],
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
+	myData: string
+}
+
+export function AppSidebar({ myData, ...props }: AppSidebarProps) {
 	return (
 		<Sidebar variant="inset" {...props}>
+			{myData}
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>

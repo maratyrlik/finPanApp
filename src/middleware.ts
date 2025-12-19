@@ -55,7 +55,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
 
 		// ===== ROUTE DEFINITIONS =====
 		const protectedRoutes: string[] = [
-			'/dashboard',
+			'/private',
 			'/profile',
 			'/accounts',
 			'/settings',
@@ -93,7 +93,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
 		if (isAuthRoute && isAuthenticated) {
 			const redirectTo = req.nextUrl.searchParams.get('redirectTo')
 
-			let targetUrl = '/dashboard'
+			let targetUrl = '/private'
 
 			if (redirectTo && redirectTo.startsWith('/')) {
 				targetUrl = redirectTo

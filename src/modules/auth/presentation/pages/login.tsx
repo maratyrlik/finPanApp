@@ -25,7 +25,7 @@ export default function LoginPage() {
 				console.log('Login successful:', result)
 				setMessage('Login successful! Redirecting...')
 				const urlParams = new URLSearchParams(window.location.search)
-				const redirectTo = urlParams.get('redirectTo') ?? '/dashboard'
+				const redirectTo = urlParams.get('redirectTo') ?? '/private'
 				setTimeout(() => {
 					router.push(redirectTo)
 					router.refresh()

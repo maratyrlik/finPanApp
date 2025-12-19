@@ -28,7 +28,7 @@ export default function SignUpPage() {
 				console.log('SignUp successful:', result)
 				setMessage('SignUp successful! Redirecting...')
 				const urlParams = new URLSearchParams(window.location.search)
-				const redirectTo = urlParams.get('redirectTo') ?? '/dashboard'
+				const redirectTo = urlParams.get('redirectTo') ?? '/private'
 				setTimeout(() => {
 					router.push(redirectTo)
 					router.refresh()

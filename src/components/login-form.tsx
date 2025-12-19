@@ -15,10 +15,28 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 
-export function LoginForm({
-	className,
-	...props
-}: React.ComponentProps<'div'>) {
+type LoginFormProps = {
+	className?: string
+	onSubmit: (data: LoginFormData) => void
+}
+
+export type LoginFormData = {
+	email: string
+	password: string
+}
+
+export function LoginForm({ className, onSubmit, ...props }: LoginFormProps) {
+	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+		e.preventDefault()
+
+		const formData = new FormData(e.currentTarget)
+
+		const email = formData.get('email') as string
+		const password = formData.get('password') as string
+
+		onSubmit({ email, password })
+	}
+
 	return (
 		<div className={cn('flex flex-col gap-6', className)} {...props}>
 			<Card>
@@ -29,12 +47,13 @@ export function LoginForm({
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
-					<form>
+					<form onSubmit={handleSubmit}>
 						<FieldGroup>
 							<Field>
 								<FieldLabel htmlFor="email">Email</FieldLabel>
 								<Input
 									id="email"
+									name="email"
 									type="email"
 									placeholder="m@example.com"
 									required
@@ -52,7 +71,12 @@ export function LoginForm({
 										Forgot your password?
 									</a>
 								</div>
-								<Input id="password" type="password" required />
+								<Input
+									id="password"
+									name="password"
+									type="password"
+									required
+								/>
 							</Field>
 							<Field>
 								<Button type="submit">Login</Button>

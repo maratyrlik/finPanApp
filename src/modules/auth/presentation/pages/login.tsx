@@ -2,13 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { LoginForm } from '@/components/login-form'
+import { LoginForm, LoginFormData } from '@/components/login-form'
 import { AuthenticationService } from '@/modules/auth/domain/services/AuthenticationService'
-
-interface LoginFormData {
-	email: string
-	password: string
-}
 
 export default function LoginPage() {
 	const [loading, setLoading] = useState<boolean>(false)
@@ -17,7 +12,7 @@ export default function LoginPage() {
 	const router = useRouter()
 	const authService = new AuthenticationService()
 
-	const handleLogin = async (formData: any): Promise<void> => {
+	const handleLogin = async (formData: LoginFormData): Promise<void> => {
 		setLoading(true)
 		setMessage('')
 		try {
@@ -26,7 +21,6 @@ export default function LoginPage() {
 				email: formData.email,
 				password: formData.password,
 			})
-			console.warn('maraLog -> result: ', result)
 			if (result.success) {
 				console.log('Login successful:', result)
 				setMessage('Login successful! Redirecting...')
@@ -51,12 +45,12 @@ export default function LoginPage() {
 	return (
 		<div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
 			<div className="w-full max-w-sm">
-				<LoginForm onSubmit={handleLogin} className="" />
 				{message && (
 					<p className="mt-4 text-center text-sm text-muted-foreground">
 						{message}
 					</p>
 				)}
+				<LoginForm onSubmit={handleLogin} />
 			</div>
 		</div>
 	)

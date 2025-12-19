@@ -14,7 +14,31 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 
-export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
+export type SignupFormData = {
+	email: string
+	firstName: string
+	lastName: string
+	password: string
+}
+
+type SignupFormProps = {
+	className?: string
+	onSubmit: (data: SignupFormData) => void
+}
+
+export function SignupForm({ onSubmit, ...props }: SignupFormProps) {
+	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+		e.preventDefault()
+
+		const formData = new FormData(e.currentTarget)
+
+		const email = formData.get('email') as string
+		const firstName = formData.get('firstName') as string
+		const lastName = formData.get('lastName') as string
+		const password = formData.get('password') as string
+
+		onSubmit({ email, firstName, lastName, password })
+	}
 	return (
 		<Card {...props}>
 			<CardHeader>
@@ -24,12 +48,27 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<form>
+				<form onSubmit={handleSubmit}>
 					<FieldGroup>
 						<Field>
-							<FieldLabel htmlFor="name">Full Name</FieldLabel>
+							<FieldLabel htmlFor="firstName">
+								First Name
+							</FieldLabel>
 							<Input
-								id="name"
+								id="firstName"
+								name="firstName"
+								type="text"
+								placeholder="John Doe"
+								required
+							/>
+						</Field>
+						<Field>
+							<FieldLabel htmlFor="lastName">
+								Last Name
+							</FieldLabel>
+							<Input
+								id="lastName"
+								name="lastName"
 								type="text"
 								placeholder="John Doe"
 								required
@@ -39,6 +78,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
 							<FieldLabel htmlFor="email">Email</FieldLabel>
 							<Input
 								id="email"
+								name="email"
 								type="email"
 								placeholder="m@example.com"
 								required
@@ -50,7 +90,12 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
 						</Field>
 						<Field>
 							<FieldLabel htmlFor="password">Password</FieldLabel>
-							<Input id="password" type="password" required />
+							<Input
+								id="password"
+								name="password"
+								type="password"
+								required
+							/>
 							<FieldDescription>
 								Must be at least 8 characters long.
 							</FieldDescription>
@@ -61,6 +106,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
 							</FieldLabel>
 							<Input
 								id="confirm-password"
+								name="confirm-password"
 								type="password"
 								required
 							/>

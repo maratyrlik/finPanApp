@@ -2,15 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { SignupForm } from '@/components/signup-form'
+import { SignupForm, SignupFormData } from '@/components/signup-form'
 import { AuthenticationService } from '@/modules/auth/domain/services/AuthenticationService'
-
-interface SignupFormData {
-	email: string
-	password: string
-	firstName: string
-	lastName: string
-}
 
 export default function SignUpPage() {
 	const [loading, setLoading] = useState<boolean>(false)
@@ -19,8 +12,8 @@ export default function SignUpPage() {
 	const router = useRouter()
 	const authService = new AuthenticationService()
 
-	const handleRegister = async (formData: any): Promise<void> => {
-		console.log(formData)
+	const handleSignup = async (formData: SignupFormData): Promise<void> => {
+		console.log('attempt to sign up:', formData)
 		setLoading(true)
 		setMessage('')
 
@@ -31,19 +24,15 @@ export default function SignUpPage() {
 				firstName: formData.firstName,
 				lastName: formData.lastName,
 			})
-
 			if (result.success) {
 				console.log('SignUp successful:', result)
 				setMessage('SignUp successful! Redirecting...')
-
 				const urlParams = new URLSearchParams(window.location.search)
 				const redirectTo = urlParams.get('redirectTo') ?? '/dashboard'
-
 				setTimeout(() => {
 					router.push(redirectTo)
 					router.refresh()
 				}, 1000)
-
 				// TODO: user is not logged in after signup
 			} else {
 				console.error('SignUp failed:', result.error)
@@ -60,12 +49,12 @@ export default function SignUpPage() {
 	return (
 		<div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
 			<div className="w-full max-w-sm">
-				<SignupForm onSubmit={handleRegister} />
 				{message && (
 					<p className="mt-4 text-center text-sm text-muted-foreground">
 						{message}
 					</p>
 				)}
+				<SignupForm onSubmit={handleSignup} />
 			</div>
 		</div>
 	)

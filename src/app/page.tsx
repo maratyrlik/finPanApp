@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Wallet } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/shared/components/Button'
 
 interface LogResponse {
 	success: boolean
@@ -37,13 +37,8 @@ export default function Home() {
 
 	return (
 		<div className="min-h-screen bg-background flex flex-col">
-			<Button
-				size="lg"
-				className="w-full sm:w-auto min-w-32"
-				onClick={log}
-			>
-				Test button
-			</Button>
+			<Button label="Log" action={log} />
+
 			{/* Main Content */}
 			<div className="flex-1 flex items-center justify-center px-4">
 				<div className="text-center space-y-8 max-w-2xl">
@@ -62,22 +57,11 @@ export default function Home() {
 					{/* Action Buttons */}
 					<div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
 						<Link href="/signup">
-							<Button
-								size="lg"
-								className="w-full sm:w-auto min-w-32"
-							>
-								Sign Up
-							</Button>
+							<Button label="Sign Up" />
 						</Link>
 
 						<Link href="/login">
-							<Button
-								variant="outline"
-								size="lg"
-								className="w-full sm:w-auto min-w-32"
-							>
-								Login
-							</Button>
+							<Button label="Login" variant="outline" />
 						</Link>
 					</div>
 				</div>

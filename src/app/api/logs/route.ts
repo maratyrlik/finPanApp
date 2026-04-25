@@ -25,3 +25,22 @@ export async function POST(request: Request): Promise<NextResponse> {
 		)
 	}
 }
+
+options = [
+	Group[
+		{
+			label: 'group1',
+			items: [
+				{ label: 'label1', value: 'value1' },
+				{ label: 'label2', value: 'value2' },
+			],
+		},
+		{
+			label: 'group2',
+			items: [
+				{ label: 'label3', value: 'value3' },
+				{ label: 'label4', value: 'value4' },
+			],
+		}
+	],
+]

@@ -1,0 +1,290 @@
+building app in next.js (in type script) with supabase database
+
+my project structure
+src/
+├── modules/
+│   ├── accounts/
+│   │   ├── application/  # Use cases/services
+│   │   │   ├── commands/
+│   │   │   │   └── CreateAccount.js
+│   │   │   ├── queries/
+│   │   │   │   └── GetAccountById.js
+│   │   │   └── handlers/
+│   │   ├── domain/
+│   │   │   ├── entities/
+│   │   │   ├── repositories/ # Interfaces
+│   │   │   └── services/
+│   │   ├── infrastructure/
+│   │   │   └── repositories/ # Implementations
+│   │   ├── presentation/
+│   │   │   ├── api/
+│   │   │   └── components/
+│   │   └── module.js  # Module definition
+│   │
+│   └── balances/
+│       └── ...
+│
+├── shared/
+│   └── ...
+
+
+
+example of doamin class 
+//not setting createdAt, updatedAt or id - letting database to do it
+// src/domain/entities/Account.ts
+
+import { IDatabaseRow } from '@/shared/domain/IDatabaseRow.ts'
+
+export interface AccountProps {
+	id?: string
+	createdAt?: Date
+	updatedAt?: Date
+	name: string
+	description?: string
+}
+
+export interface AccountDatabaseRow {
+	id?: string
+	created_at?: string | Date
+	updated_at?: string | Date
+	name: string
+	description?: string
+}
+
+export class Account implements IDatabaseRow<Account, AccountDatabaseRow> {
+	constructor(private readonly props: AccountProps) {
+		this.validate()
+	}
+
+	// ===== GETTERS =====
+	get id(): string | undefined {
+		return this.props.id
+	}
+
+	get createdAt(): Date | undefined {
+		return this.props.createdAt
+	}
+
+	get updatedAt(): Date | undefined {
+		return this.props.updatedAt
+	}
+
+	get name(): string {
+		return this.props.name
+	}
+
+	get description(): string | undefined {
+		return this.props.description
+	}
+
+	// ===== SETTERS =====
+	set name(value: string) {
+		this.props.name = value?.trim()
+		this.validateNameLength()
+	}
+
+	set description(value: string | undefined) {
+		this.props.description = value?.trim()
+		this.validateDescriptionLength()
+	}
+
+	// ===== DATABASE METHODS =====
+	getDatabaseTableName(): string {
+		return 'Account'
+	}
+
+	fromDatabase(row: AccountDatabaseRow): Account {
+		const createdAt =
+			typeof row.created_at === 'string'
+				? new Date(row.created_at)
+				: row.created_at
+
+		const updatedAt =
+			typeof row.updated_at === 'string'
+				? new Date(row.updated_at)
+				: row.updated_at
+
+		return new Account({
+			id: row.id,
+			createdAt,
+			updatedAt,
+			name: row.name,
+			description: row.description,
+		})
+	}
+
+	toDatabase(): AccountDatabaseRow {
+		return {
+			id: this.id,
+			created_at: this.createdAt,
+			updated_at: this.updatedAt,
+			name: this.name,
+			description: this.description,
+		}
+	}
+
+	// ===== UTIL =====
+	toJSON() {
+		return {
+			id: this.id,
+			createdAt: this.createdAt,
+			updatedAt: this.updatedAt,
+			name: this.name,
+			description: this.description,
+		}
+	}
+
+	toString(): string {
+		return `Account(id: ${this.id}, name: "${this.name}")`
+	}
+
+	// ===== BUSINESS LOGIC =====
+	private validate(): void {
+		this.validateNameLength()
+		this.validateDescriptionLength()
+	}
+
+	private validateDescriptionLength(): void {
+		if (this.props.description && this.props.description.length > 500) {
+			throw new Error(
+				'Account description must be 500 characters or less'
+			)
+		}
+	}
+
+	private validateNameLength(): void {
+		if (!this.props.name || this.props.name.trim().length === 0) {
+			throw new Error('Account name is required')
+		}
+
+		if (this.props.name.length > 100) {
+			throw new Error('Account name must be 100 characters or less')
+		}
+	}
+}
+
+
+having base class for Repositories
+
+// src/infrastructure/repositories/Repository.ts
+import { IDatabaseRow } from '@/shared/domain/IDatabaseRow'
+import { supabaseClient } from '@/shared/lib/supabase'
+
+export class Repository {
+	constructor() {}
+
+	async save(tableRow: IDatabaseRow<unknown, unknown>) {
+		console.log('saving row-> ', tableRow)
+		try {
+			const tableRowData = tableRow.toDatabase()
+
+			const { data, error } = await supabaseClient
+				.from(tableRow.getDatabaseTableName())
+				.insert(tableRowData)
+				.select()
+				.single()
+
+			if (error) {
+				throw error
+			}
+			console.log('saving data->', data)
+			return tableRow.fromDatabase(data)
+		} catch (error) {
+			console.log('saving error->', error)
+			throw new Error(
+				`Failed to save ${tableRow.getDatabaseTableName()}: ${error}`
+			)
+		}
+	}
+
+	// async update(entity) {
+	// 	try {
+	// 		if (!entity.id) {
+	// 			throw new Error(`Cannot update ${this.tableName} without ID`)
+	// 		}
+
+	// 		const entityData = this.toDatabase(entity)
+
+	// 		const { data, error } = await supabaseClient
+	// 			.from(this.tableName)
+	// 			.update(entityData)
+	// 			.eq('id', entity.id)
+	// 			.select()
+	// 			.single()
+
+	// 		if (error) throw error
+
+	// 		return this.entityClass.fromDatabase(data)
+	// 	} catch (error) {
+	// 		throw new Error(
+	// 			`Failed to update ${this.tableName}: ${error.message}`
+	// 		)
+	// 	}
+	// }
+
+	// async findById(id) {
+	// 	try {
+	// 		const { data, error } = await supabaseClient
+	// 			.from(this.tableName)
+	// 			.select('*')
+	// 			.eq('id', id)
+	// 			.single()
+
+	// 		if (error) {
+	// 			if (error.code === 'PGRST116') {
+	// 				return null // Not found
+	// 			}
+	// 			throw error
+	// 		}
+
+	// 		return this.entityClass.fromDatabase(data)
+	// 	} catch (error) {
+	// 		throw new Error(
+	// 			`Failed to find ${this.tableName}: ${error.message}`
+	// 		)
+	// 	}
+	// }
+
+	// async findAll() {
+	// 	try {
+	// 		const { data, error } = await supabaseClient
+	// 			.from(this.tableName)
+	// 			.select('*')
+	// 			.order('created_at', { ascending: false })
+
+	// 		if (error) throw error
+
+	// 		return data.map(row => this.entityClass.fromDatabase(row))
+	// 	} catch (error) {
+	// 		throw new Error(
+	// 			`Failed to find all ${this.tableName}: ${error.message}`
+	// 		)
+	// 	}
+	// }
+
+	// async delete(id) {
+	// 	try {
+	// 		const { error } = await supabaseClient
+	// 			.from(this.tableName)
+	// 			.delete()
+	// 			.eq('id', id)
+
+	// 		if (error) throw error
+
+	// 		return true
+	// 	} catch (error) {
+	// 		throw new Error(
+	// 			`Failed to delete ${this.tableName}: ${error.message}`
+	// 		)
+	// 	}
+	// }
+
+	// async upsert(entity) {
+	// 	if (entity.id) {
+	// 		return await this.update(entity)
+	// 	} else {
+	// 		return await this.save(entity)
+	// 	}
+	// }
+}
+

@@ -8,12 +8,17 @@ import {
 	SidebarInset,
 	SidebarProvider,
 	SidebarTrigger,
+	SidebarData,
 } from '@/components/ui/sidebar'
 
+import { fetchSidebarData } from '@/features/sidebar/sidebar.api'
+
 export default function SidebarLayout({ children }: { children: ReactNode }) {
+	const data = fetchSidebarData()
+
 	return (
 		<SidebarProvider>
-			<AppSidebar myData="hello my data" />
+			<AppSidebar data={data} />
 			<SidebarInset>
 				<header className="flex h-16 shrink-0 items-center gap-2">
 					<div className="flex items-center gap-2 px-4">
